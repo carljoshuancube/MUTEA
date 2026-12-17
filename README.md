@@ -7,6 +7,7 @@ Landing page for MUTEA, a minimalist iced tea in three flavors: Ruby Red, Leaf G
 - **Scroll-scrubbed story.** Scrolling plays `mutea-scrub.mp4` forward and backward (bottles tilt, pour over ice, final glass). The text sits in a 50% frosted-glass drawer at the bottom that you can toggle in and out.
 - **Pick Your Mood.** A full-screen section using `mutea-inside.mp4`. Tapping a color plays that flavor's ingredient burst and opens its flavor profile (ingredients plus Sweet, Tart and Fresh levels).
 - **Flavor comparison grid and shop** with a 3-, 6- and 12-pack selector.
+- **WhatsApp ordering.** Every order button opens a form (flavor, pack, quantity, name, phone, address, city, optional email, date and notes). Sending opens WhatsApp with the full order filled in, addressed to +263 77 428 0811. Change the number in `const WA` in `index.html`.
 - Respects `prefers-reduced-motion` and works with iOS Safari inline video.
 
 ## Files
@@ -41,4 +42,4 @@ ffmpeg -ss 0 -i mutea-scrub.mp4 -frames:v 1 -q:v 3 mutea-poster.jpg
 
 ## Still to replace
 
-Prices, nutrition figures and the flavor-profile levels are sample values. Checkout is not connected yet.
+Prices, nutrition figures and the flavor-profile levels are sample values.

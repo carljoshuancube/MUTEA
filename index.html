@@ -13,7 +13,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MUTEA</title>
-<meta name="claude:search" content="Landing page for MUTEA, a flavored iced tea brand in Ruby Red, Leaf Green and Sunny Yellow. Scrolling scrubs a product video of three bottles tilting and pouring over ice, then a second video of each flavor's ingredients bursting from its bottle, with text in a glass drawer. Ends with a pack selector and a flavor comparison grid. A scrollytelling product page in a warm cream studio style.">
+<meta name="claude:search" content="Landing page for MUTEA, a flavored iced tea brand in Ruby Red, Leaf Green and Sunny Yellow. Scrolling scrubs a product video of three bottles tilting and pouring over ice, then a second video of each flavor's ingredients bursting from its bottle, with text in a glass drawer. Ends with a pack selector, a flavor comparison grid and an order form that sends the order on WhatsApp. A scrollytelling product page in a warm cream studio style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -53,7 +53,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:16px}
     <li><a href="#inside">Flavors inside</a></li>
     <li><a href="#shop">Shop</a></li>
   </ul>
-  <a class="btn" href="#shop">Order Now</a>
+  <button class="btn" data-order>Order Now</button>
   <i class="bar" id="bar"></i>
 </nav>
 
@@ -146,9 +146,8 @@ button.pill{border:0;font:inherit;text-align:left;cursor:pointer;transition:tran
       <div>
       <div class="packs" role="group" aria-label="Pack size" id="packs"></div>
       <div class="price"><span id="packLbl"></span><b id="packPrice"></b></div>
-      <button class="btn alt" id="buy">Shop the Trio</button>
-      <div class="note" id="buyNote" aria-live="polite"></div>
-      <div class="mini"><span>© 2026 MUTEA</span><span>Sample prices</span></div>
+      <button class="btn alt" data-order>Shop the Trio</button>
+      <div class="mini"><span>© 2026 MUTEA</span><span>Orders via WhatsApp</span></div>
       </div>
     </div>
       </div>
@@ -208,13 +207,58 @@ footer .brand{font-size:18px}
 <section class="below" id="shop" aria-labelledby="shopH">
   <div class="wrap">
     <h2 id="shopH">Stock the fridge.</h2>
-    <p>Every pack mixes all three flavors evenly. Free delivery on the 12-pack.</p>
+    <p>Every pack mixes all three flavors evenly, or pick one flavor. Orders are sent to us on WhatsApp and we confirm delivery with you there.</p>
     <div class="shopRow" id="shopRow"></div>
-    <p style="margin-top:22px"><button class="btn alt" id="buy2">Shop the Trio</button></p>
-    <div class="note" id="buyNote2" aria-live="polite"></div>
+    <p style="margin-top:22px"><button class="btn alt" data-order>Order on WhatsApp</button></p>
   </div>
 </section>
 </main>
+
+<style>
+dialog{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:28px;background:var(--cream);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(31,31,31,.45);backdrop-filter:blur(4px)}
+.of{padding:24px clamp(18px,4vw,30px) 26px;display:grid;gap:14px}
+.of header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.of h2{font-size:30px;margin:0}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(31,31,31,.08);font-size:22px;cursor:pointer;color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.of label{display:grid;gap:5px;font-size:14px;font-weight:600}
+.of label small{font-weight:400;color:var(--soft)}
+.of input,.of select,.of textarea{font:16px "Plus Jakarta Sans",sans-serif;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);width:100%}
+.of input:focus,.of select:focus,.of textarea:focus{outline:none;border-color:var(--ink)}
+.of [aria-invalid=true]{border-color:var(--red)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border-radius:18px;background:#fff;font-size:15px}
+.sum b{font:600 28px Fredoka}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;background:#1FA855;color:#fff;font:600 18px Fredoka;text-decoration:none}
+.wa:hover{background:#178c46}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin:0}
+.fine{font-size:12px;color:var(--soft);margin:0;text-align:center}
+</style>
+<dialog id="orderDlg" aria-labelledby="ordH">
+  <form class="of" id="orderForm" novalidate>
+    <header><h2 id="ordH">Your order</h2><button type="button" class="x" id="ordClose" aria-label="Close">×</button></header>
+    <div class="row">
+      <label>Flavor<select id="oFlavor"><option>Mixed trio</option><option>Ruby Red</option><option>Leaf Green</option><option>Sunny Yellow</option></select></label>
+      <label>Pack<select id="oPack"></select></label>
+      <label>Quantity<input id="oQty" type="number" min="1" max="50" value="1" inputmode="numeric"></label>
+    </div>
+    <div class="sum"><span id="oSumTxt"></span><b id="oTotal"></b></div>
+    <label>Full name<input id="oName" autocomplete="name" required></label>
+    <div class="row">
+      <label>Phone / WhatsApp<input id="oPhone" type="tel" autocomplete="tel" required placeholder="+263 …"></label>
+      <label>Email <small>optional</small><input id="oEmail" type="email" autocomplete="email"></label>
+    </div>
+    <label>Delivery address<input id="oAddr" autocomplete="street-address" required></label>
+    <div class="row">
+      <label>City / town<input id="oCity" autocomplete="address-level2" required></label>
+      <label>Preferred delivery date <small>optional</small><input id="oDate" type="date"></label>
+    </div>
+    <label>Notes <small>optional</small><textarea id="oNotes" rows="2" placeholder="Gate code, best time to call…"></textarea></label>
+    <p class="err" id="oErr" aria-live="polite"></p>
+    <a class="wa" id="oSend" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
+    <p class="fine">Opens WhatsApp with your order filled in, addressed to MUTEA on +263 77 428 0811. Tap send there to place it.</p>
+  </form>
+</dialog>
 
 <footer>
   <a class="brand" href="#top"><span class="badge">MUTEA</span>MUTEA</a>
@@ -247,7 +291,7 @@ const $=id=>document.getElementById(id);
 $("pills").innerHTML=flavors.map((f,i)=>`<button class="pill" data-f="${i}" style="--c:${f.c}"><b></b><strong>${f.n}</strong><span>${f.note}</span></button>`).join("");
 $("moods").innerHTML=flavors.map((f,i)=>`<button class="mood" data-f="${i}" style="--c:${f.c}"><b></b>${f.n}</button>`).join("");
 const facts=[["Calories","cal",80,""],["Sugar","sug",20,"g"],["Caffeine","caf",40,"mg"]];
-$("cmp").innerHTML=flavors.map(f=>`<article class="card" style="--c:${f.c}"><div class="dot">MUTEA</div><h3>${f.n}</h3><p>${f.note}</p><ul class="facts">${facts.map(([l,k,max,u])=>`<li><span>${l}</span><span class="m"><i style="width:${f[k]/max*100}%"></i></span><em>${f[k]}${u}</em></li>`).join("")}</ul><a class="btn" href="#shop">Add ${f.n}</a></article>`).join("");
+$("cmp").innerHTML=flavors.map(f=>`<article class="card" style="--c:${f.c}"><div class="dot">MUTEA</div><h3>${f.n}</h3><p>${f.note}</p><ul class="facts">${facts.map(([l,k,max,u])=>`<li><span>${l}</span><span class="m"><i style="width:${f[k]/max*100}%"></i></span><em>${f[k]}${u}</em></li>`).join("")}</ul><button class="btn" data-order="${f.n}">Order ${f.n}</button></article>`).join("");
 
 function renderPacks(){
   $("packs").innerHTML=packs.map((k,i)=>`<button aria-pressed="${i===pack}" data-i="${i}">${k.n}</button>`).join("");
@@ -257,8 +301,42 @@ function renderPacks(){
 }
 renderPacks();
 for(const id of["packs","shopRow"])$(id).addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){pack=+b.dataset.i;renderPacks()}});
-const buy=n=>()=>{$(n).textContent=`${packs[pack].n} added to your order ($${packs[pack].p}). Checkout is not connected in this preview.`};
-$("buy").addEventListener("click",buy("buyNote"));$("buy2").addEventListener("click",buy("buyNote2"));
+// Orders: every order button opens the form; it sends a filled-in WhatsApp message to MUTEA.
+const WA="263774280811";
+const dlg=$("orderDlg"),req=["oName","oPhone","oAddr","oCity"];
+$("oPack").innerHTML=packs.map((k,i)=>`<option value="${i}">${k.n} · $${k.p}</option>`).join("");
+const val=id=>$(id).value.trim();
+function orderText(){
+  const k=packs[+$("oPack").value],q=Math.max(1,parseInt($("oQty").value)||1);
+  const L=["Hi MUTEA, I'd like to place an order.","","*Order*",`• ${k.n} × ${q} (${$("oFlavor").value})`,`• Total: $${k.p*q}`,"","*Customer*",`• Name: ${val("oName")}`,`• Phone: ${val("oPhone")}`];
+  if(val("oEmail"))L.push(`• Email: ${val("oEmail")}`);
+  L.push(`• Address: ${val("oAddr")}, ${val("oCity")}`);
+  if(val("oDate"))L.push(`• Preferred delivery: ${val("oDate")}`);
+  if(val("oNotes"))L.push(`• Notes: ${val("oNotes")}`);
+  return L.join("\n");
+}
+function updOrder(){
+  const k=packs[+$("oPack").value],q=Math.max(1,parseInt($("oQty").value)||1);
+  $("oSumTxt").textContent=`${q} × ${k.n}, ${$("oFlavor").value}`;$("oTotal").textContent="$"+k.p*q;
+  $("oSend").href=`https://wa.me/${WA}?text=${encodeURIComponent(orderText())}`;
+}
+$("orderForm").addEventListener("input",e=>{if(e.target.id==="oPack"){pack=+e.target.value;renderPacks()}e.target.removeAttribute("aria-invalid");if(!req.some(id=>!val(id)))$("oErr").textContent="";updOrder()});
+$("orderForm").addEventListener("change",updOrder);
+$("orderForm").addEventListener("submit",e=>e.preventDefault());
+$("oSend").addEventListener("click",e=>{
+  const bad=req.filter(id=>!val(id));
+  if(val("oEmail")&&!$("oEmail").checkValidity())bad.push("oEmail");
+  req.concat("oEmail").forEach(id=>$(id).setAttribute("aria-invalid",bad.includes(id)));
+  if(bad.length){e.preventDefault();$("oErr").textContent="Please fill in your name, phone, address and city.";$(bad[0]).focus();return}
+  $("oErr").textContent="";updOrder();
+});
+function openOrder(flavor){
+  $("oPack").value=pack;if(flavor)$("oFlavor").value=flavor;updOrder();$("oErr").textContent="";
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-order]");if(b){e.preventDefault();openOrder(b.dataset.order)}});
+$("ordClose").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const bar=$("bar"),F=.045;
@@ -372,5 +450,6 @@ else{
 }
 }
 </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
