@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<!--
+  MUTEA — scroll-scrubbed landing page
+  Files beside this page: mutea-scrub.mp4 + mutea-poster.jpg (the pour), mutea-inside.mp4 + mutea-inside-poster.jpg (the ingredients).
+
+  Re-encode the video with a keyframe on every frame so scrubbing is instant both ways:
+    ffmpeg -i input.mp4 -an -c:v libx264 -preset slow -crf 22 -g 1 -pix_fmt yuv420p -movflags +faststart mutea-scrub.mp4
+  Poster frame:
+    ffmpeg -ss 0 -i mutea-scrub.mp4 -frames:v 1 -q:v 3 mutea-poster.jpg
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUTEA</title>
+<meta name="claude:search" content="Landing page for MUTEA, a flavored iced tea brand in Ruby Red, Leaf Green and Sunny Yellow. Scrolling scrubs a product video of three bottles tilting and pouring over ice, then a second video of each flavor's ingredients bursting from its bottle, with text in a glass drawer. Ends with a pack selector and a flavor comparison grid. A scrollytelling product page in a warm cream studio style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--cream:#F7F3EB;--ink:#1F1F1F;--soft:#5b574f;--red:#C83E3B;--green:#7FA048;--yellow:#E5B93B;--line:#e6dfd1;--glass:rgba(247,243,235,.82)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,button,.btn{font-family:Fredoka,"Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2{line-height:1.05;margin:0 0 14px;font-weight:600;letter-spacing:-.01em}
+h1{font-size:clamp(36px,5vw,58px)}h2{font-size:clamp(32px,4.2vw,50px)}
+p{margin:0 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--cream);font-size:17px;font-weight:500;text-decoration:none;cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-1px);background:#000}.btn.alt{background:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:20px;padding:12px clamp(16px,3vw,36px);background:linear-gradient(var(--cream) 40%,rgba(247,243,235,0))}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:22px;color:var(--ink);text-decoration:none}
+.badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-size:10px;font-weight:600;letter-spacing:.02em;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
+nav ul a{display:block;padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500}
+nav ul a:hover,nav ul a.on{background:rgba(31,31,31,.07)}
+nav .btn{min-height:42px;padding:0 18px;font-size:16px}
+.bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--red);transform-origin:left;transform:scaleX(0)}
+@media(max-width:700px){nav ul{display:none}nav .btn{margin-left:auto}}
+</style>
+<nav aria-label="Main">
+  <a class="brand" href="#top"><span class="badge">MUTEA</span>MUTEA</a>
+  <ul>
+    <li><a href="#flavors" data-t="story" data-p=".40">Flavors</a></li>
+    <li><a href="#pour" data-t="story" data-p=".68">The Pour</a></li>
+    <li><a href="#inside">Flavors inside</a></li>
+    <li><a href="#shop">Shop</a></li>
+  </ul>
+  <a class="btn" href="#shop">Order Now</a>
+  <i class="bar" id="bar"></i>
+</nav>
+
+<style>
+.track{position:relative;height:var(--h,450vh)}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:var(--cream) center/cover no-repeat}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.load{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;background:rgba(247,243,235,.55);backdrop-filter:blur(6px);transition:opacity .6s}
+.load.done{opacity:0;pointer-events:none}
+.load .badge{width:64px;height:64px;font-size:14px;animation:pulse 1.4s ease-in-out infinite}
+.meter{width:160px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
+.load small{color:var(--soft);font-size:14px}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.drawer{position:absolute;left:50%;bottom:0;z-index:3;width:min(1000px,calc(100% - 24px));transform:translateX(-50%);background:rgba(247,243,235,.5);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,255,255,.55);border-bottom:0;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(31,31,31,.08);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+.drawer.closed{transform:translate(-50%,calc(100% - 48px))}
+.handle{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border:0;background:none;color:var(--ink);font:500 15px Fredoka,sans-serif;cursor:pointer}
+.handle::before{content:"";width:36px;height:4px;border-radius:4px;background:rgba(31,31,31,.35)}
+.handle i{font-style:normal;display:inline-block;transition:transform .3s}.drawer.closed .handle i{transform:rotate(180deg)}
+.dbody{display:grid}
+.beat{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px 32px;align-items:center;padding:0 28px 26px;opacity:0;visibility:hidden;will-change:opacity,transform}
+.beat h2{margin:0}
+.beat p{color:var(--ink);opacity:.75;font-size:16px}
+.cue{display:flex;align-items:center;gap:10px;margin-top:22px;color:var(--soft);font-size:14px}
+.cue i{width:22px;height:34px;border:2px solid var(--soft);border-radius:12px;position:relative}
+.cue i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--soft);animation:cue 1.6s infinite}
+@keyframes cue{60%{transform:translateY(10px);opacity:0}}
+.pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pill{display:grid;gap:4px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.6)}
+.pill b{width:22px;height:22px;border-radius:50%;background:var(--c)}
+.pill strong{font-family:Fredoka;font-weight:600;font-size:18px;color:var(--c)}
+.pill span{font-size:14px;color:var(--soft);line-height:1.35}
+.call{margin-top:10px;padding:12px 16px;border-left:4px solid var(--green);background:rgba(255,255,255,.5);border-radius:0 16px 16px 0;font-size:15px}
+.packs{display:flex;gap:6px;padding:5px;margin:0 0 12px;border-radius:999px;background:#fff}
+.packs button{flex:1;min-height:42px;border:0;border-radius:999px;background:none;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
+.packs button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.price{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:15px;color:var(--soft)}
+.price b{font-family:Fredoka;font-size:26px;font-weight:600;color:var(--ink)}
+.b-cta .btn{width:100%}
+.moodsec{position:relative;height:100vh;height:100dvh;scroll-margin-top:-72px}
+.moodsec .dbody{position:relative}.moodsec .beat:not(.on){position:absolute;left:0;right:0;top:0}.moodsec .stage{position:relative}
+.moodsec .beat{transition:opacity .4s,transform .4s,visibility .4s;transform:translateY(12px)}.moodsec .beat.on{opacity:1;visibility:visible;transform:none}
+.moods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.mood{display:grid;justify-items:center;gap:8px;padding:16px 8px;border:2px solid transparent;border-radius:22px;background:rgba(255,255,255,.65);font:600 16px Fredoka,sans-serif;color:var(--ink);cursor:pointer;transition:transform .2s,border-color .2s}
+.mood:hover{transform:translateY(-2px);border-color:var(--c)}
+.mood b{width:40px;height:40px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 4px rgba(255,255,255,.4)}
+button.pill{border:0;font:inherit;text-align:left;cursor:pointer;transition:transform .2s}button.pill:hover{transform:translateY(-2px)}
+.tap{font-size:13px;color:var(--soft);margin-top:8px;grid-column:1/-1}
+.prof{display:grid;gap:7px;margin-top:12px}
+.prof div{display:grid;grid-template-columns:5em 1fr;gap:10px;align-items:center;font-size:14px}
+.prof i{height:8px;border-radius:8px;background:rgba(31,31,31,.1);overflow:hidden}.prof i::after{content:"";display:block;height:100%;width:var(--w);background:var(--c);border-radius:8px}
+.back{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.back button{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(31,31,31,.25);background:rgba(255,255,255,.6);font:500 15px Fredoka,sans-serif;cursor:pointer;color:var(--ink)}
+.back button.now{background:var(--c);border-color:var(--c);color:#fff}
+.beat h2 .sw{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--c);margin-right:.25em;vertical-align:.08em}
+.ing{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:10px 0 0}
+.ing li{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.65);font:500 15px Fredoka,sans-serif}
+.ing li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.b-cta h2+div{display:block}
+.mini{margin-top:14px;font-size:12px;color:var(--soft);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--soft);margin-top:8px;min-height:1.3em}
+@media(max-width:760px){
+  .beat{grid-template-columns:1fr;align-content:start;padding:0 18px 18px}
+  .pill{justify-items:center;text-align:center;padding:10px 6px}.pill strong{font-size:15px}.pill span{display:none}
+  .beat p{font-size:15px}.call{display:none}
+  .mood{padding:12px 4px;font-size:14px}.mood b{width:30px;height:30px}.prof{margin-top:8px}
+}
+</style>
+<main id="top">
+<section class="track" id="story" aria-label="MUTEA story" data-src="mutea-scrub.mp4" data-idle="Scroll to explore" style="--h:450vh">
+  <div class="stage" style="background-image:url(mutea-poster.jpg)">
+    <video muted playsinline webkit-playsinline preload="auto" poster="mutea-poster.jpg" aria-hidden="true"></video>
+    <div class="load"><span class="badge">MUTEA</span><div class="meter"><i></i></div><small>Steeping…</small></div>
+    <div class="drawer closed">
+      <button class="handle" aria-expanded="false"><span>Scroll to explore</span><i>▾</i></button>
+      <div class="dbody">
+    <div class="beat b-mood" id="flavors" data-a=".2" data-b=".55" data-l="Pick Your Mood">
+      <h2>Pick Your Mood.</h2>
+      <div class="pills" id="pills"></div>
+      <p class="tap">Tap a flavor to see what's inside it.</p>
+    </div>
+
+    <div class="beat b-pour" id="pour" data-a=".55" data-b=".81" data-l="The Pour">
+      <h2>Poured Over Ice. Never Overdone.</h2>
+      <div><p>Cold-steeped for twelve hours, so it's smooth, never bitter.</p>
+      <div class="call">Whole tea leaves, real fruit and a light touch of cane sugar. Nothing artificial, nothing you can't pronounce.</div></div>
+    </div>
+
+    <div class="beat b-cta" data-a=".81" data-b="1.01" data-l="Shop the Trio">
+      <h2>Make It Your Daily Ritual.</h2>
+      <div>
+      <div class="packs" role="group" aria-label="Pack size" id="packs"></div>
+      <div class="price"><span id="packLbl"></span><b id="packPrice"></b></div>
+      <button class="btn alt" id="buy">Shop the Trio</button>
+      <div class="note" id="buyNote" aria-live="polite"></div>
+      <div class="mini"><span>© 2026 MUTEA</span><span>Sample prices</span></div>
+      </div>
+    </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="moodsec" id="inside" aria-label="Pick your mood" data-src="mutea-inside.mp4">
+  <div class="stage" style="background-image:url(mutea-inside-poster.jpg)">
+    <video muted playsinline webkit-playsinline preload="auto" poster="mutea-inside-poster.jpg" aria-hidden="true" id="mVid"></video>
+    <div class="load" id="mLoad"><span class="badge">MUTEA</span><div class="meter"><i></i></div><small>Steeping…</small></div>
+    <div class="drawer" id="mDrawer">
+      <button class="handle" id="mHandle" aria-expanded="true"><span>Hide</span><i>▾</i></button>
+      <div class="dbody">
+        <div class="beat on" id="mPick" data-l="Pick Your Mood">
+          <h2>Pick Your Mood.</h2>
+          <div><p>Tap a color to see what goes into it.</p><div class="moods" id="moods"></div></div>
+        </div>
+        <div class="beat" id="mProf" data-l="Flavor profile"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.below{padding:clamp(56px,8vw,110px) clamp(16px,4vw,48px)}
+.wrap{max-width:1240px;margin:0 auto}
+.below>.wrap>p{max-width:640px;color:var(--soft);font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:34px}
+.card{background:#fff;border-radius:28px;padding:26px;display:flex;flex-direction:column}
+.card .dot{width:56px;height:56px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff;font:600 11px Fredoka;margin-bottom:16px}
+.card h3{font-size:26px;margin:0 0 4px;font-weight:600;color:var(--c)}
+.card>p{color:var(--soft);font-size:15px}
+.facts{list-style:none;padding:0;margin:8px 0 18px}
+.facts li{display:grid;grid-template-columns:7em 1fr 3.5em;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.facts .m{height:8px;border-radius:8px;background:var(--line);overflow:hidden}.facts .m i{display:block;height:100%;background:var(--c)}
+.facts em{font-style:normal;text-align:right;font-weight:600}
+.card .btn{margin-top:auto;background:var(--c)}
+.small{font-size:13px;color:var(--soft);margin-top:16px}
+#shop{background:#fff}
+.shopRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:28px}
+.pack{border:2px solid var(--line);border-radius:24px;padding:22px;background:var(--cream);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.pack[aria-pressed=true]{border-color:var(--ink)}
+.pack strong{display:block;font:600 24px Fredoka}.pack span{color:var(--soft);font-size:14px}.pack b{display:block;margin-top:10px;font:600 30px Fredoka}
+footer{padding:28px clamp(16px,4vw,48px);display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+footer .brand{font-size:18px}
+</style>
+<section class="below" aria-labelledby="cmpH">
+  <div class="wrap">
+    <h2 id="cmpH">Three teas, side by side.</h2>
+    <p>Same cold-steep method, three distinct personalities. Per 330 ml bottle.</p>
+    <div class="grid" id="cmp"></div>
+    <p class="small">Nutrition figures and prices are sample values for layout.</p>
+  </div>
+</section>
+
+<section class="below" id="shop" aria-labelledby="shopH">
+  <div class="wrap">
+    <h2 id="shopH">Stock the fridge.</h2>
+    <p>Every pack mixes all three flavors evenly. Free delivery on the 12-pack.</p>
+    <div class="shopRow" id="shopRow"></div>
+    <p style="margin-top:22px"><button class="btn alt" id="buy2">Shop the Trio</button></p>
+    <div class="note" id="buyNote2" aria-live="polite"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a class="brand" href="#top"><span class="badge">MUTEA</span>MUTEA</a>
+  <span>Purely steeped iced tea · Ruby Red · Leaf Green · Sunny Yellow</span>
+  <span>© 2026 MUTEA</span>
+</footer>
+
+<style>
+@media (prefers-reduced-motion:reduce){
+  .track,.moodsec{height:auto}
+  .stage{position:relative;height:auto;padding:100px 20px 40px;display:grid;gap:24px;background-size:cover}
+  .stage video,.load{display:none}
+  .drawer{position:static;transform:none!important;width:auto;border-radius:24px;border-bottom:1px solid rgba(255,255,255,.55)}.handle{display:none}
+  .dbody{display:grid;gap:28px;padding-top:24px}
+  .beat{grid-area:auto;opacity:1!important;visibility:visible!important;transform:none!important}
+}
+</style>
+
+<script>
+{
+const flavors=[
+  {n:"Ruby Red",c:"#C83E3B",note:"Hibiscus petals and ripe raspberry, floral and tart.",cal:60,sug:13,caf:25,s:3.7,e:6.1,ing:["Hibiscus petals","Ripe raspberry"],line:"Floral, tart and deep red, all from the petals and the fruit.",pr:{Sweet:55,Tart:85,Fresh:45}},
+  {n:"Leaf Green",c:"#7FA048",note:"Green tea with cucumber, garden mint and thyme.",cal:45,sug:9,caf:30,s:0.6,e:3.7,ing:["Cucumber","Garden mint","Thyme"],line:"Green tea, cool and crisp, with a garden's worth of freshness.",pr:{Sweet:35,Tart:30,Fresh:95}},
+  {n:"Sunny Yellow",c:"#E5B93B",note:"Orange and lemon, juicy and bright.",cal:55,sug:12,caf:15,s:6.1,e:8.6,ing:["Orange","Lemon"],line:"Juicy citrus brightness that tastes like a sunny afternoon.",pr:{Sweet:70,Tart:60,Fresh:70}}
+];
+const packs=[{n:"3-pack",p:9},{n:"6-pack",p:16},{n:"12-pack",p:29}];
+let pack=1;
+const $=id=>document.getElementById(id);
+
+$("pills").innerHTML=flavors.map((f,i)=>`<button class="pill" data-f="${i}" style="--c:${f.c}"><b></b><strong>${f.n}</strong><span>${f.note}</span></button>`).join("");
+$("moods").innerHTML=flavors.map((f,i)=>`<button class="mood" data-f="${i}" style="--c:${f.c}"><b></b>${f.n}</button>`).join("");
+const facts=[["Calories","cal",80,""],["Sugar","sug",20,"g"],["Caffeine","caf",40,"mg"]];
+$("cmp").innerHTML=flavors.map(f=>`<article class="card" style="--c:${f.c}"><div class="dot">MUTEA</div><h3>${f.n}</h3><p>${f.note}</p><ul class="facts">${facts.map(([l,k,max,u])=>`<li><span>${l}</span><span class="m"><i style="width:${f[k]/max*100}%"></i></span><em>${f[k]}${u}</em></li>`).join("")}</ul><a class="btn" href="#shop">Add ${f.n}</a></article>`).join("");
+
+function renderPacks(){
+  $("packs").innerHTML=packs.map((k,i)=>`<button aria-pressed="${i===pack}" data-i="${i}">${k.n}</button>`).join("");
+  $("shopRow").innerHTML=packs.map((k,i)=>`<button class="pack" aria-pressed="${i===pack}" data-i="${i}"><strong>${k.n}</strong><span>${k.n==="3-pack"?"One of each":k.n==="6-pack"?"Two of each":"Four of each, free delivery"}</span><b>$${k.p}</b></button>`).join("");
+  $("packLbl").textContent=packs[pack].n+" · mixed trio";
+  $("packPrice").textContent="$"+packs[pack].p;
+}
+renderPacks();
+for(const id of["packs","shopRow"])$(id).addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){pack=+b.dataset.i;renderPacks()}});
+const buy=n=>()=>{$(n).textContent=`${packs[pack].n} added to your order ($${packs[pack].p}). Checkout is not connected in this preview.`};
+$("buy").addEventListener("click",buy("buyNote"));$("buy2").addEventListener("click",buy("buyNote2"));
+
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const bar=$("bar"),F=.045;
+const tracks=[...document.querySelectorAll(".track")].map(sec=>{
+  const q=c=>sec.querySelector(c);
+  const t={sec,vid:q("video"),load:q(".load"),fill:q(".meter i"),txt:q(".load small"),drawer:q(".drawer"),handle:q(".handle"),lbl:q(".handle span"),
+    beats:[...sec.querySelectorAll(".beat")],idle:sec.dataset.idle,userClosed:false,active:null,current:0,ready:false};
+  t.handle.addEventListener("click",()=>{if(!t.active)return scrollToP(t,(+t.beats[0].dataset.a)+.06);t.userClosed=!t.userClosed;setDrawer(t)});
+  return t;
+});
+const byId=id=>tracks.find(t=>t.sec.id===id);
+
+function progress(t){const r=t.sec.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)))}
+function scrollToP(t,p){const top=t.sec.offsetTop+p*(t.sec.offsetHeight-innerHeight);scrollTo({top,behavior:reduce?"auto":"smooth"})}
+document.querySelectorAll("nav a[data-p]").forEach(a=>a.addEventListener("click",e=>{if(reduce)return;e.preventDefault();scrollToP(byId(a.dataset.t),+a.dataset.p)}));
+
+function setDrawer(t){
+  const open=t.active&&!t.userClosed;
+  t.drawer.classList.toggle("closed",!open);
+  t.handle.setAttribute("aria-expanded",!!open);
+  t.lbl.textContent=!t.active?t.idle:open?"Hide":t.active.dataset.l;
+}
+addEventListener("keydown",e=>{if(e.key==="Escape")for(const t of tracks)if(t.active){t.userClosed=true;setDrawer(t)}});
+
+function beatsAt(t,p){
+  let top=null,best=0;
+  for(const el of t.beats){
+    const a=+el.dataset.a,b=+el.dataset.b;
+    let o=0;
+    if(p>=a&&p<=b){o=Math.min((p-a)/F,b>1?1:(b-p)/F,1)}
+    if(o>best){best=o;top=el}
+    const y=(1-o)*16*(p<a+F?1:-1);
+    el.style.opacity=o;el.style.visibility=o>0.01?"visible":"hidden";
+    el.style.transform=`translateY(${y}px)`;
+  }
+  const next=p<+t.beats[0].dataset.a?null:(top||t.active);
+  if(next!==t.active){t.active=next;setDrawer(t)}
+}
+
+function tick(){
+  bar.style.transform=`scaleX(${(scrollY/(document.documentElement.scrollHeight-innerHeight))||0})`;
+  for(const t of tracks){
+    const r=t.sec.getBoundingClientRect();
+    if(r.bottom<-innerHeight||r.top>innerHeight*2)continue;
+    const p=progress(t);
+    beatsAt(t,p);
+    const v=t.vid;
+    if(t.ready&&v.duration){
+      const target=p*(v.duration-0.05);
+      t.current+=(target-t.current)*0.14;
+      if(Math.abs(target-t.current)<0.002)t.current=target;
+      if(Math.abs(v.currentTime-t.current)>0.01&&!v.seeking)v.currentTime=t.current;
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+// Load each whole file into memory, one after the other, so every seek is local and instant.
+async function loadTrack(t){
+  const src=t.sec.dataset.src,v=t.vid;
+  try{
+    const res=await fetch(src);
+    if(!res.ok||!res.body)throw 0;
+    const total=+res.headers.get("Content-Length")||0;
+    const reader=res.body.getReader();const parts=[];let got=0;
+    for(;;){const{done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;
+      t.fill.style.width=total?(got/total*100)+"%":Math.min(95,got/6e4)+"%";
+      t.txt.textContent=`Steeping… ${(got/1048576).toFixed(1)}${total?" of "+(total/1048576).toFixed(1):""} MB`;}
+    v.src=URL.createObjectURL(new Blob(parts,{type:"video/mp4"}));
+  }catch(e){v.src=src}
+  await new Promise(res=>{
+    const done=()=>{if(t.ready)return;t.ready=true;t.load.classList.add("done");t.current=progress(t)*(v.duration||0);res()};
+    v.addEventListener("loadeddata",done,{once:true});
+    v.load();
+    setTimeout(()=>{if(v.readyState>=1)done();else res()},8000);
+  });
+}
+
+// Pick Your Mood: tapping a color plays that flavor's part of the ingredients video.
+const mVid=$("mVid"),mPick=$("mPick"),mProf=$("mProf"),mDrawer=$("mDrawer"),mHandle=$("mHandle");
+const mTrack={sec:$("inside"),vid:mVid,load:$("mLoad"),fill:$("mLoad").querySelector(".meter i"),txt:$("mLoad").querySelector("small"),ready:false,current:0,beats:[]};
+let segEnd=null;
+mVid.addEventListener("timeupdate",()=>{if(segEnd!==null&&mVid.currentTime>=segEnd){mVid.pause();segEnd=null}});
+function playFlavor(i){
+  const f=flavors[i];
+  mProf.style.setProperty("--c",f.c);
+  mProf.innerHTML=`<div><h2><span class="sw"></span>${f.n}.</h2><p>${f.line}</p></div>
+    <div><ul class="ing">${f.ing.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <div class="prof">${Object.entries(f.pr).map(([k,v])=>`<div><span>${k}</span><i style="--w:${v}%"></i></div>`).join("")}</div>
+    <div class="back"><button data-all>All flavors</button>${flavors.map((g,j)=>j===i?`<button class="now" data-f="${j}">Replay</button>`:`<button data-f="${j}" style="--c:${g.c}">${g.n}</button>`).join("")}</div></div>`;
+  mPick.classList.remove("on");mProf.classList.add("on");openM(true);
+  if(reduce||!mTrack.ready){mVid.currentTime=(f.s+f.e)/2;return}
+  mVid.pause();mVid.currentTime=f.s;segEnd=f.e;
+  const pr=mVid.play();if(pr)pr.catch(()=>{mVid.currentTime=(f.s+f.e)/2});
+}
+function showAll(){mVid.pause();segEnd=null;mVid.currentTime=0;mProf.classList.remove("on");mPick.classList.add("on");openM(true)}
+function openM(o){mDrawer.classList.toggle("closed",!o);mHandle.setAttribute("aria-expanded",o);mHandle.querySelector("span").textContent=o?"Hide":(mProf.classList.contains("on")?"Flavor profile":"Pick Your Mood")}
+mHandle.addEventListener("click",()=>openM(mDrawer.classList.contains("closed")));
+$("inside").addEventListener("click",e=>{if(e.target.closest("[data-all]"))return showAll();const b=e.target.closest("[data-f]");if(b)playFlavor(+b.dataset.f)});
+$("pills").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f;
+  $("inside").scrollIntoView({behavior:reduce?"auto":"smooth"});
+  setTimeout(()=>playFlavor(i),reduce?0:1400);});
+
+if(reduce){mTrack.load.classList.add("done");for(const t of tracks){t.load.classList.add("done");beatsAt(t,0)}}
+else{
+  (async()=>{for(const t of tracks)await loadTrack(t);await loadTrack(mTrack)})();
+  // iOS Safari: unlock decoding with a silent play/pause on first touch.
+  const unlock=()=>{for(const t of [...tracks,mTrack]){const pr=t.vid.play();if(pr)pr.then(()=>t.vid.pause()).catch(()=>{})}removeEventListener("touchstart",unlock)};
+  addEventListener("touchstart",unlock,{passive:true});
+  requestAnimationFrame(tick);
+}
+}
+</script>
+</body>
+</html>
