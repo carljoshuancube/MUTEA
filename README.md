@@ -4,6 +4,7 @@ Landing page for MUTEA, a minimalist iced tea in three flavors: Ruby Red, Leaf G
 
 ## What's in it
 
+- **Expanding hero loader.** While the video steeps, its first frame sits in a rounded card that grows with download progress, then expands to full screen.
 - **Scroll-scrubbed story.** Scrolling plays `mutea-scrub.mp4` forward and backward (bottles tilt, pour over ice, final glass). The text sits in a 50% frosted-glass drawer at the bottom that you can toggle in and out.
 - **Pick Your Mood.** A full-screen section using `mutea-inside.mp4`. Tapping a color plays that flavor's ingredient burst and opens its flavor profile (ingredients plus Sweet, Tart and Fresh levels).
 - **Flavor comparison grid and shop** with a 3-, 6- and 12-pack selector.

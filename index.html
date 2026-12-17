@@ -67,6 +67,13 @@ nav .btn{min-height:42px;padding:0 18px;font-size:16px}
 .meter{width:160px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s}
 .load small{color:var(--soft);font-size:14px}
 @keyframes pulse{50%{transform:scale(1.08)}}
+@property --x{syntax:"<number>";inherits:true;initial-value:0}
+.hero{--x:.12;transition:--x 1.2s cubic-bezier(.7,0,.15,1)}
+.hero video{clip-path:inset(calc((1 - var(--x)) * 30%) calc((1 - var(--x)) * 30%) round calc((1 - var(--x)) * 40px));transform:scale(calc(1.08 - .08 * var(--x)))}
+.hero.open video{clip-path:none;transform:none}
+.hero .load{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;align-content:end;padding-bottom:max(9vh,60px)}
+.hero .load .badge{width:52px;height:52px;font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,.15),inset 0 0 0 3px rgba(255,255,255,.35)}
+.hero .load.done{transition:opacity .5s}
 .drawer{position:absolute;left:50%;bottom:0;z-index:3;width:min(1000px,calc(100% - 24px));transform:translateX(-50%);background:rgba(247,243,235,.5);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,255,255,.55);border-bottom:0;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(31,31,31,.08);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
 .drawer.closed{transform:translate(-50%,calc(100% - 48px))}
 .handle{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border:0;background:none;color:var(--ink);font:500 15px Fredoka,sans-serif;cursor:pointer}
@@ -123,7 +130,7 @@ button.pill{border:0;font:inherit;text-align:left;cursor:pointer;transition:tran
 </style>
 <main id="top">
 <section class="track" id="story" aria-label="MUTEA story" data-src="mutea-scrub.mp4" data-idle="Scroll to explore" style="--h:450vh">
-  <div class="stage" style="background-image:url(mutea-poster.jpg)">
+  <div class="stage hero">
     <video muted playsinline webkit-playsinline preload="auto" poster="mutea-poster.jpg" aria-hidden="true"></video>
     <div class="load"><span class="badge">MUTEA</span><div class="meter"><i></i></div><small>Steeping…</small></div>
     <div class="drawer closed">
@@ -295,6 +302,7 @@ dialog.sent{overflow:hidden}dialog.sent .of{visibility:hidden}
   .track,.moodsec{height:auto}
   .stage{position:relative;height:auto;padding:100px 20px 40px;display:grid;gap:24px;background-size:cover}
   .stage video,.load{display:none}
+  #story .stage{background-image:url(mutea-poster.jpg)}
   .drawer{position:static;transform:none!important;width:auto;border-radius:24px;border-bottom:1px solid rgba(255,255,255,.55)}.handle{display:none}
   .dbody{display:grid;gap:28px;padding-top:24px}
   .beat{grid-area:auto;opacity:1!important;visibility:visible!important;transform:none!important}
@@ -435,12 +443,15 @@ async function loadTrack(t){
     const total=+res.headers.get("Content-Length")||0;
     const reader=res.body.getReader();const parts=[];let got=0;
     for(;;){const{done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;
-      t.fill.style.width=total?(got/total*100)+"%":Math.min(95,got/6e4)+"%";
+      const f=total?got/total:Math.min(.95,got/6e6);t.fill.style.width=f*100+"%";
+      if(t.sec.id==="story")t.sec.querySelector(".stage").style.setProperty("--x",(.12+.5*f).toFixed(3));
       t.txt.textContent=`Steeping… ${(got/1048576).toFixed(1)}${total?" of "+(total/1048576).toFixed(1):""} MB`;}
     v.src=URL.createObjectURL(new Blob(parts,{type:"video/mp4"}));
   }catch(e){v.src=src}
   await new Promise(res=>{
-    const done=()=>{if(t.ready)return;t.ready=true;t.load.classList.add("done");t.current=progress(t)*(v.duration||0);res()};
+    const done=()=>{if(t.ready)return;t.ready=true;t.load.classList.add("done");
+      const st=t.sec.querySelector(".stage.hero");
+      if(st){st.style.setProperty("--x",1);st.addEventListener("transitionend",()=>st.classList.add("open"),{once:true});setTimeout(()=>st.classList.add("open"),1500)}t.current=progress(t)*(v.duration||0);res()};
     v.addEventListener("loadeddata",done,{once:true});
     v.load();
     setTimeout(()=>{if(v.readyState>=1)done();else res()},8000);
