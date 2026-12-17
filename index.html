@@ -233,8 +233,32 @@ dialog::backdrop{background:rgba(31,31,31,.45);backdrop-filter:blur(4px)}
 .wa:hover{background:#178c46}
 .err{color:var(--red);font-size:14px;min-height:1.2em;margin:0}
 .fine{font-size:12px;color:var(--soft);margin:0;text-align:center}
+dialog{position:fixed}
+dialog.sent{overflow:hidden}dialog.sent .of{visibility:hidden}
+.done{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:10px;padding:30px;text-align:center;background:var(--cream);border-radius:28px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.done.on{opacity:1;visibility:visible}
+.done svg{width:132px;height:132px}
+.done .ring{fill:none;stroke:#1FA855;stroke-width:6;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;transform:rotate(-90deg);transform-origin:50% 50%}
+.done .tick{fill:none;stroke:#1FA855;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80}
+.done.on .ring{animation:draw .7s cubic-bezier(.6,0,.3,1) forwards}
+.done.on .tick{animation:draw .45s .6s cubic-bezier(.3,0,.2,1) forwards}
+.done.on svg{animation:pop .35s 1s ease-out}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{50%{transform:scale(1.08)}}
+.done h3{font:600 28px Fredoka;margin:6px 0 0}
+.done p{margin:0;color:var(--soft);max-width:340px}
+.done .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.done .acts a,.done .acts button{min-height:46px;padding:0 20px;border-radius:999px;font:500 16px Fredoka;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
+.done .acts a{background:#1FA855;color:#fff}.done .acts button{border:1.5px solid rgba(31,31,31,.25);background:#fff;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.done .ring,.done .tick{stroke-dashoffset:0}}
 </style>
 <dialog id="orderDlg" aria-labelledby="ordH">
+  <div class="done" id="oDone" role="status" aria-live="polite">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring" cx="60" cy="60" r="54"/><path class="tick" d="M36 62 L53 78 L85 44"/></svg>
+    <h3>Order placed</h3>
+    <p id="oDoneTxt">WhatsApp is opening with your order. Tap send there to confirm it with MUTEA.</p>
+    <div class="acts"><a id="oAgain" href="#" target="_blank" rel="noopener">Open WhatsApp again</a><button type="button" id="oFinish">Done</button></div>
+  </div>
   <form class="of" id="orderForm" novalidate>
     <header><h2 id="ordH">Your order</h2><button type="button" class="x" id="ordClose" aria-label="Close">×</button></header>
     <div class="row">
@@ -329,7 +353,15 @@ $("oSend").addEventListener("click",e=>{
   req.concat("oEmail").forEach(id=>$(id).setAttribute("aria-invalid",bad.includes(id)));
   if(bad.length){e.preventDefault();$("oErr").textContent="Please fill in your name, phone, address and city.";$(bad[0]).focus();return}
   $("oErr").textContent="";updOrder();
+  // Draw the check mark while WhatsApp opens.
+  const k=packs[+$("oPack").value],q=Math.max(1,parseInt($("oQty").value)||1);
+  $("oDoneTxt").textContent=`${q} × ${k.n}, ${$("oFlavor").value}, $${k.p*q}. WhatsApp is opening with your order. Tap send there to confirm it with MUTEA.`;
+  $("oAgain").href=$("oSend").href;
+  dlg.scrollTop=0;dlg.classList.add("sent");const d=$("oDone");d.classList.remove("on");void d.offsetWidth;d.classList.add("on");
 });
+function resetOrder(){$("oDone").classList.remove("on");dlg.classList.remove("sent");["oName","oPhone","oEmail","oAddr","oCity","oDate","oNotes"].forEach(id=>$(id).value="");$("oQty").value=1;updOrder()}
+$("oFinish").addEventListener("click",()=>{dlg.close();resetOrder()});
+dlg.addEventListener("close",()=>{if($("oDone").classList.contains("on"))resetOrder()});
 function openOrder(flavor){
   $("oPack").value=pack;if(flavor)$("oFlavor").value=flavor;updOrder();$("oErr").textContent="";
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
