@@ -90,14 +90,14 @@ nav .btn{min-height:42px;padding:0 18px;font-size:16px}
 .pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pill{display:grid;gap:4px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.6)}
 .pill b{width:22px;height:22px;border-radius:50%;background:var(--c)}
-.pill strong{font-family:Fredoka;font-weight:600;font-size:18px;color:var(--c)}
+.pill strong{font-family:Fredoka,"Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;font-size:18px;color:var(--c)}
 .pill span{font-size:14px;color:var(--soft);line-height:1.35}
 .call{margin-top:10px;padding:12px 16px;border-left:4px solid var(--green);background:rgba(255,255,255,.5);border-radius:0 16px 16px 0;font-size:15px}
 .packs{display:flex;gap:6px;padding:5px;margin:0 0 12px;border-radius:999px;background:#fff}
 .packs button{flex:1;min-height:42px;border:0;border-radius:999px;background:none;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
 .packs button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
 .price{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:15px;color:var(--soft)}
-.price b{font-family:Fredoka;font-size:26px;font-weight:600;color:var(--ink)}
+.price b{font-family:Fredoka,"Plus Jakarta Sans",system-ui,sans-serif;font-size:26px;font-weight:600;color:var(--ink)}
 .b-cta .btn{width:100%}
 .moodsec{position:relative;height:100vh;height:100dvh;scroll-margin-top:-72px}
 .moodsec .dbody{position:relative}.moodsec .beat:not(.on){position:absolute;left:0;right:0;top:0}.moodsec .stage{position:relative}
@@ -185,7 +185,7 @@ button.pill{border:0;font:inherit;text-align:left;cursor:pointer;transition:tran
 .below>.wrap>p{max-width:640px;color:var(--soft);font-size:17px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:34px}
 .card{background:#fff;border-radius:28px;padding:26px;display:flex;flex-direction:column}
-.card .dot{width:56px;height:56px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff;font:600 11px Fredoka;margin-bottom:16px}
+.card .dot{width:56px;height:56px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff;font:600 11px Fredoka,"Plus Jakarta Sans",system-ui,sans-serif;margin-bottom:16px}
 .card h3{font-size:26px;margin:0 0 4px;font-weight:600;color:var(--c)}
 .card>p{color:var(--soft);font-size:15px}
 .facts{list-style:none;padding:0;margin:8px 0 18px}
@@ -198,7 +198,7 @@ button.pill{border:0;font:inherit;text-align:left;cursor:pointer;transition:tran
 .shopRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:28px}
 .pack{border:2px solid var(--line);border-radius:24px;padding:22px;background:var(--cream);cursor:pointer;text-align:left;font:inherit;color:inherit}
 .pack[aria-pressed=true]{border-color:var(--ink)}
-.pack strong{display:block;font:600 24px Fredoka}.pack span{color:var(--soft);font-size:14px}.pack b{display:block;margin-top:10px;font:600 30px Fredoka}
+.pack strong{display:block;font:600 24px Fredoka,"Plus Jakarta Sans",system-ui,sans-serif}.pack span{color:var(--soft);font-size:14px}.pack b{display:block;margin-top:10px;font:600 30px Fredoka,"Plus Jakarta Sans",system-ui,sans-serif}
 footer{padding:28px clamp(16px,4vw,48px);display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
 footer .brand{font-size:18px}
 </style>
@@ -235,8 +235,8 @@ dialog::backdrop{background:rgba(31,31,31,.45);backdrop-filter:blur(4px)}
 .of input:focus,.of select:focus,.of textarea:focus{outline:none;border-color:var(--ink)}
 .of [aria-invalid=true]{border-color:var(--red)}
 .sum{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border-radius:18px;background:#fff;font-size:15px}
-.sum b{font:600 28px Fredoka}
-.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;background:#1FA855;color:#fff;font:600 18px Fredoka;text-decoration:none}
+.sum b{font:600 28px Fredoka,"Plus Jakarta Sans",system-ui,sans-serif}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;background:#1FA855;color:#fff;font:600 18px Fredoka,"Plus Jakarta Sans",system-ui,sans-serif;text-decoration:none}
 .wa:hover{background:#178c46}
 .err{color:var(--red);font-size:14px;min-height:1.2em;margin:0}
 .fine{font-size:12px;color:var(--soft);margin:0;text-align:center}
@@ -252,10 +252,10 @@ dialog.sent{overflow:hidden}dialog.sent .of{visibility:hidden}
 .done.on svg{animation:pop .35s 1s ease-out}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{50%{transform:scale(1.08)}}
-.done h3{font:600 28px Fredoka;margin:6px 0 0}
+.done h3{font:600 28px Fredoka,"Plus Jakarta Sans",system-ui,sans-serif;margin:6px 0 0}
 .done p{margin:0;color:var(--soft);max-width:340px}
 .done .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-.done .acts a,.done .acts button{min-height:46px;padding:0 20px;border-radius:999px;font:500 16px Fredoka;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
+.done .acts a,.done .acts button{min-height:46px;padding:0 20px;border-radius:999px;font:500 16px Fredoka,"Plus Jakarta Sans",system-ui,sans-serif;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
 .done .acts a{background:#1FA855;color:#fff}.done .acts button{border:1.5px solid rgba(31,31,31,.25);background:#fff;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.done .ring,.done .tick{stroke-dashoffset:0}}
 </style>
